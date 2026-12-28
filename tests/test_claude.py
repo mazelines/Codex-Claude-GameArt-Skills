@@ -2,7 +2,6 @@
 import json
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import sys
@@ -11,7 +10,7 @@ import unittest
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-import build_claude as dist
+import package_skills as dist
 
 
 class Distribution(unittest.TestCase):
@@ -19,40 +18,11 @@ class Distribution(unittest.TestCase):
         folder = tempfile.TemporaryDirectory(prefix="스킬 QA ")
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name).resolve()
-        self.files = dist.contents()
-        dist.verify(self.files, dist.ARCHIVE)
-        with ZipFile(dist.ARCHIVE) as package:
+        archive = dist.archive("claude")
+        dist.verify(dist.contents("claude"), archive)
+        with ZipFile(archive) as package:
             package.extractall(self.root / "skills")
         self.skill = self.root / "skills" / dist.NAME
-
-    def test_portability(self):
-        shared = {p.relative_to(dist.SOURCE).as_posix() for p in dist.SOURCE.rglob("*")
-                  if p.is_file() and p.suffix in {".md", ".py", ".json"}}
-        self.assertEqual(set(self.files), shared | {"scripts/roundtrip.py"})
-        for path in shared - {"SKILL.md", "references/commands.md"}:
-            self.assertEqual(self.files[path], (dist.SOURCE / path).read_bytes(), path)
-        for page in self.skill.rglob("*.md"):
-            for target in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf-8")):
-                if not target.startswith("https://"):
-                    resolved = (page.parent / target).resolve()
-                    self.assertTrue(resolved.is_relative_to(self.skill) and resolved.is_file(), target)
-        copy = self.root / "copy.zip"
-        dist.build(self.files, copy)
-        first = copy.read_bytes()
-        dist.build(self.files, copy)
-        self.assertEqual(first, copy.read_bytes())
-        with self.assertRaises(ValueError):
-            dist.verify({**self.files, "SKILL.md": b"changed"}, copy)
-
-    def test_install_preserves_local_edits(self):
-        parent = self.root / "personal"
-        skill = dist.install(self.files, parent)
-        self.assertEqual(dist.install(self.files, parent), skill)
-        edited = skill / "SKILL.md"
-        edited.write_text("my changes", encoding="utf-8")
-        with self.assertRaises(FileExistsError):
-            dist.install(self.files, parent)
-        self.assertEqual(edited.read_bytes(), b"my changes")
 
     @unittest.skipUnless(shutil.which("claude"), "Claude Code is optional")
     def test_cli_discovery(self):

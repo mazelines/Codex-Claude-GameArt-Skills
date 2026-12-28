@@ -1,0 +1,14 @@
+{
+  "required_meshes": ["Body", "Face"],
+  "skins": ["Body", "Face"],
+  "bones": ["root", "hips", "head"],
+  "morphs": {"Face": ["Blink_L", "Blink_R", "JawOpen", "MouthClose"]},
+  "triangles": 45000,
+  "material_slots": 5,
+  "influences": 4,
+  "texture_edge": 2048,
+  "require_uv": true,
+  "require_material": true,
+  "dimensions_m": [null, null, 1.72],
+  "tolerance_m": 0.01
+}

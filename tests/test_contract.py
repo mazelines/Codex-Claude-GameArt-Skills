@@ -1,5 +1,6 @@
 """Standard Python tests. Run with python -m unittest discover -s tests -p test_contract.py"""
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -7,7 +8,8 @@ import unittest
 
 from PIL import Image
 
-skill = Path(__file__).resolve().parents[1] / "skills" / "mazeline-game-art-3d"
+default_skill = Path(__file__).resolve().parents[1] / "codex/skills/mazeline-game-art-3d"
+skill = Path(os.environ.get("GAME_ART_SKILL", default_skill)).resolve()
 sys.path.insert(0, str(skill / "scripts"))
 import contract
 import silhouette

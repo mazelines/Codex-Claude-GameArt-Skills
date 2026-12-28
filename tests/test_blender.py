@@ -1,12 +1,13 @@
 """Usage: python tests/test_blender.py /path/to/blender [empty-output-dir]"""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 
 tests = Path(__file__).resolve().parent
-scripts = tests.parent / "skills" / "mazeline-game-art-3d" / "scripts"
+scripts = Path(os.environ.get("GAME_ART_SKILL", tests.parent / "codex/skills/mazeline-game-art-3d")).resolve() / "scripts"
 out = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else Path(tempfile.mkdtemp())
 out.mkdir(parents=True, exist_ok=True)
 if any(out.iterdir()):
