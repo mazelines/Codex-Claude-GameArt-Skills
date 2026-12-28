@@ -1,0 +1,8 @@
+{
+  "triangles": 9000,
+  "material_slots": 2,
+  "texture_edge": 2048,
+  "require_uv": true,
+  "require_material": true,
+  "closed": false
+}
